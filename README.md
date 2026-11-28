@@ -7,7 +7,3 @@ In Patchbay Launcher, add this GitHub repository under **Sources**, then install
 The required frameworks are Preferences Composition and Action Menu Composition.
 
 [Settings and build instructions](spectrogram-clips/README.md) · [Validation](spectrogram-clips/VALIDATION.md) · [Credits](spectrogram-clips/NOTICE.md)
-
-## Known issue in dev.18
-
-The Hz ruler can repeat inside the arranger clip. To hide it, set **Hz labels** to **Hide** under **Settings → Mods → Spectrogram**.

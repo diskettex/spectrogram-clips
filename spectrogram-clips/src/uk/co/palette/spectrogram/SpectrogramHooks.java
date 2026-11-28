@@ -175,15 +175,16 @@ public final class SpectrogramHooks {
         if(widget instanceof bitwig.obf.bdJ && widget.oRH() instanceof LauncherSlot){
             bounds=new TimelineMap.Bounds(0,(int)Math.clamp(widget.rtK(),0,Integer.MAX_VALUE));
         }else if(widget instanceof com.bitwig.flt.widget.core.timeline.zsx && clip!=null){
-            // Use the document clip, which owns all repetitions, slices and source offsets.
-            // The audio draw call's start and length may describe only one of those pieces.
-            // The detail painter supplies clip-local coordinates even for an arranger clip.
-            double origin=painter instanceof bitwig.obf.brm?localStart:clip.ie();
-            double length=painter instanceof bitwig.obf.brm?localLength:clip.ckt();
-            double start=painter.Gef(origin),end=painter.Gef(origin+length);
+            // Native timeline painters distinguish document time from clip-local time.
+            boolean clipLocal=painter instanceof bitwig.obf.brm
+                ||painter instanceof bitwig.obf.bqK&&!painter.Gef();
+            double origin=clipLocal?localStart:clip.ie();
+            double endTime=clipLocal?localStart+localLength:clip.oiY();
+            double start=painter.Gef(origin),end=painter.Gef(endTime);
             if(Double.isFinite(start)&&Double.isFinite(end)&&end>start){
                 long left=Math.round(start);
-                bounds=new TimelineMap.Bounds(left,(int)Math.clamp(Math.round(end)-left,0,Integer.MAX_VALUE));
+                bounds=new TimelineMap.Bounds(left,(int)Math.clamp(Math.round(end)-left,0,Integer.MAX_VALUE),
+                    RulerOverlay.projection(widget));
             }
         }
         CLIP_BOUNDS.put(renderer,bounds);

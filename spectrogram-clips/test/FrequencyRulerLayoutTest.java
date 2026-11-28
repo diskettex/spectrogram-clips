@@ -66,6 +66,25 @@ public final class FrequencyRulerLayoutTest {
         check(FrequencyScale.strip(narrow,0,HEIGHT,0,48000,0,1,FrequencyScale.Mode.SHOW)!=null,"Explicit show failed");
         check(FrequencyScale.strip(narrow,0,HEIGHT,0,48000,0,1,FrequencyScale.Mode.HIDE)==null,"Explicit hide failed");
         check(FrequencyScale.strip(new TimelineMap.Bounds(0,800),0,32,0,48000,0,0,FrequencyScale.Mode.AUTO)==null,"Thin overview gained labels");
+        // A move can repaint only the new region. The old strip must disappear from the
+        // compositor's layout even when that region did not intersect the previous ruler.
+        var rulers=new FrequencyScale.Rulers();
+        var originalClip=new Object();
+        var splitClip=new Object();
+        rulers.put(originalClip,0,clip);
+        rulers.invalidate(ORIGIN+250,0,ORIGIN+346,HEIGHT);
+        rulers.observe(originalClip,0,new TimelineMap.Bounds(zoomed.left(),2400),FrequencyScale.Mode.AUTO);
+        check(rulers.strips().isEmpty(),"Partial redraw left an old ruler at the previous clip position");
+        rulers.put(originalClip,0,zoomed);
+        rulers.put(originalClip,0,zoomed);
+        check(rulers.strips().size()==1,"Repeated source paint added a second ruler for one lane");
+        rulers.put(originalClip,1,zoomed);
+        rulers.put(splitClip,0,strip(ORIGIN+390,110));
+        check(rulers.strips().size()==3,"Stereo lane or neighbouring split clip lost its own ruler");
+        rulers.observe(originalClip,0,null,FrequencyScale.Mode.HIDE);
+        rulers.observe(originalClip,1,null,FrequencyScale.Mode.HIDE);
+        check(rulers.strips().size()==1&&rulers.strips().iterator().next().left()==ORIGIN+390,
+            "Hiding one clip affected another clip or left old channel labels");
         System.out.println("PASS: clip-edge gutter, scrolled-off start, tiled damage, zoom cleanup, clean audio bitmap and overrides");
     }
 }

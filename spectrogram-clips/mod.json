@@ -3,7 +3,7 @@
   "mod": {
     "id": "spectrogram-clips",
     "name": "Audio Clips: Spectrogram Prototype",
-    "version": "0.3.0-dev.18",
+    "version": "0.3.0-dev.19",
     "author": "Palette",
     "description": "Source spectrogram with fade-aware caching and appearance controls; macOS 6.1.7."
   },

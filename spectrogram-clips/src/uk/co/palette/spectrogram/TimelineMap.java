@@ -4,7 +4,10 @@ import java.util.function.IntToDoubleFunction;
 /** Visible screen columns can belong to different clips/loop segments of one source lane. */
 final class TimelineMap {
     // Position in the same timeline coordinate system as the native painter.
-    record Bounds(long left, int width) {}
+    record Projection(double zero,double one) {}
+    record Bounds(long left,int width,Projection projection) {
+        Bounds(long left,int width){this(left,width,null);}
+    }
     record Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported,int tint,ClipType.Region region,int onsets,AnalysisCache.Audio audio,Object layer,Object audioEvent,Bounds bounds) {
         Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported){this(file,channel,event,envelope,supported,-1);}
         Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported,int tint){this(file,channel,event,envelope,supported,tint,ClipType.Region.WHOLE);}

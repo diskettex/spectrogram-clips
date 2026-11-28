@@ -67,6 +67,29 @@ final class FrequencyScale {
         }
     }
 
+    /** One decoration per clip and displayed channel, independent of screen position. */
+    static final class Rulers {
+        private record Lane(Object clip,int channel) {}
+        private final java.util.Map<Lane,Strip> strips=new java.util.LinkedHashMap<>();
+
+        void observe(Object clip,int channel,TimelineMap.Bounds bounds,Mode mode){
+            var lane=new Lane(clip,channel);
+            Strip previous=strips.get(lane);
+            if(previous!=null&&(mode==Mode.HIDE||bounds==null||previous.left()!=bounds.left()
+                ||previous.width()!=Math.min(bounds.width(),STRIP_WIDTH)))strips.remove(lane);
+        }
+
+        void put(Object clip,int channel,Strip strip){
+            strips.put(new Lane(clip,channel),strip);
+        }
+
+        void invalidate(long x,long y,long right,long bottom){
+            strips.values().removeIf(strip->strip.intersects(x,y,right,bottom));
+        }
+
+        java.util.Collection<Strip> strips(){return strips.values();}
+    }
+
     static Strip strip(TimelineMap.Bounds clip,long top,int height,int header,float rate,int range,int size,Mode mode){
         if(clip==null||mode==Mode.HIDE||height<=header||rate<=0)return null;
         if(mode==Mode.AUTO&&height-header<48)return null;

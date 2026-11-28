@@ -108,3 +108,4 @@ final class SpectralRaster {
         return low+(high-low)*amount;
     }
 }
+

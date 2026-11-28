@@ -48,7 +48,7 @@ enum ClipType {
         for(int i=0;i<frames;i++){
             double e=energy[i],previous=i==0?0:energy[i-1];
             double baseline=i<3?0:Math.min(previous,energy[i-3]);
-            if(e>=peak*.08){if(first<0)first=i;aboveQuiet++;}
+            if(e>=peak*.08){if(first<0)first=i;aboveQuiet++;} 
             if(e>=peak*.20){active++;longRun=Math.max(longRun,++run);}else run=0;
             if(i-last>=8&&e>=peak*.18&&e-previous>=peak*.055&&e>baseline*2.5){
                 attacks++;last=i;
