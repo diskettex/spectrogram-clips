@@ -1,0 +1,30 @@
+package uk.co.palette.spectrogram;
+import java.io.File;
+import java.util.function.IntToDoubleFunction;
+/** Visible screen columns can belong to different clips/loop segments of one source lane. */
+final class TimelineMap {
+    // Position in the same timeline coordinate system as the native painter.
+    record Bounds(long left, int width) {}
+    record Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported,int tint,ClipType.Region region,int onsets,AnalysisCache.Audio audio,Object layer,Object audioEvent,Bounds bounds) {
+        Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported){this(file,channel,event,envelope,supported,-1);}
+        Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported,int tint){this(file,channel,event,envelope,supported,tint,ClipType.Region.WHOLE);}
+        Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported,int tint,ClipType.Region region){this(file,channel,event,envelope,supported,tint,region,-1);}
+        Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported,int tint,ClipType.Region region,int onsets){this(file,channel,event,envelope,supported,tint,region,onsets,null,null,null);}
+        Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported,int tint,ClipType.Region region,int onsets,Object layer,Object audioEvent,Bounds bounds){this(file,channel,event,envelope,supported,tint,region,onsets,new AnalysisCache.Audio(file,channel,file.lastModified(),file.length()),layer,audioEvent,bounds);}
+        Source(File file,int channel,Object event){this(file,channel,event,null,true);}
+    }
+    final Source[] sources;
+    final double[] times, spans;
+    TimelineMap(int width){sources=new Source[width];times=new double[width];spans=new double[width];}
+    void add(long origin,long left,long columns,int steps,double start,IntToDoubleFunction offsets,Source source){
+        long first=Math.max(0,origin-left),last=Math.min(columns,origin+sources.length-left);
+        for(long col=first;col<last;col++){
+            long index=col*steps+steps/2;
+            if(index<0||index>=Integer.MAX_VALUE)continue;
+            double a=offsets.applyAsDouble((int)(col*steps)),b=offsets.applyAsDouble((int)((col+1)*steps));
+            double t=start+(offsets.applyAsDouble((int)index)+offsets.applyAsDouble((int)index+1))*.5;
+            int dest=(int)(left-origin+col);
+            if(Double.isFinite(t)){sources[dest]=source;times[dest]=t;spans[dest]=Math.abs(b-a);}
+        }
+    }
+}
