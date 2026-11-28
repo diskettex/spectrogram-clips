@@ -176,8 +176,8 @@ public final class SpectrogramHooks {
             bounds=new TimelineMap.Bounds(0,(int)Math.clamp(widget.rtK(),0,Integer.MAX_VALUE));
         }else if(widget instanceof com.bitwig.flt.widget.core.timeline.zsx && clip!=null){
             // Native timeline painters distinguish document time from clip-local time.
-            boolean clipLocal=painter instanceof bitwig.obf.brm
-                ||painter instanceof bitwig.obf.bqK&&!painter.Gef();
+            boolean clipLocal=(painter instanceof bitwig.obf.brm||painter instanceof bitwig.obf.bqK)
+                &&!painter.Gef();
             double origin=clipLocal?localStart:clip.ie();
             double endTime=clipLocal?localStart+localLength:clip.oiY();
             double start=painter.Gef(origin),end=painter.Gef(endTime);
@@ -220,11 +220,24 @@ public final class SpectrogramHooks {
         @Arg(4) double a,@Arg(5) double b,@Arg(6) double c,@Arg(7) double d,@Arg(8) double e,@Arg(9) double f,
         @Arg(10) int channel,@Arg(11) boolean h,@Arg(12) boolean i,@Arg(13) boolean j,@Arg(14) boolean k,
         @Arg(15) boolean suppressed,@Arg(16) boolean m){
-        if(suppressed&&ViewOptions.spectrum(event)){
-            // Bitwig normally omits the source image for an actively edited clip.
-            // Re-enter its image path with that omission disabled; the nested call
-            // has suppressed=false, and the spectrum cache keeps the old analysis.
+        retainEditingImage(painter,audio,layer,event,clip,a,b,c,d,e,f,channel,h,i,j,k,suppressed,m);
+    }
+
+    @Hook(target=bitwig.obf.bsT.class,method="beI(LOHU;LNWt;LMiQ;LYCD;DDDDDDIZZZZZZ)V",at=At.ENTRY,id="retain-editing-track-image")
+    public static void editingTrackImage(@This bitwig.obf.bsT painter,@Arg(0) bitwig.obf.OHU audio,
+        @Arg(1) bitwig.obf.NWt layer,@Arg(2) bitwig.obf.MiQ event,@Arg(3) bitwig.obf.YCD clip,
+        @Arg(4) double a,@Arg(5) double b,@Arg(6) double c,@Arg(7) double d,@Arg(8) double e,@Arg(9) double f,
+        @Arg(10) int channel,@Arg(11) boolean h,@Arg(12) boolean i,@Arg(13) boolean j,@Arg(14) boolean k,
+        @Arg(15) boolean suppressed,@Arg(16) boolean m){
+        retainEditingImage(painter,audio,layer,event,clip,a,b,c,d,e,f,channel,h,i,j,k,suppressed,m);
+    }
+
+    private static void retainEditingImage(bitwig.obf.bsD painter,bitwig.obf.OHU audio,bitwig.obf.NWt layer,
+        bitwig.obf.MiQ event,bitwig.obf.YCD clip,double a,double b,double c,double d,double e,double f,
+        int channel,boolean h,boolean i,boolean j,boolean k,boolean suppressed,boolean m){
+        if(!failed&&suppressed&&ViewOptions.spectrum(event)){
             syncInteraction();
+            // The native painter skips this call during edits. Draw with the skip flag cleared.
             painter.beI(audio,layer,event,clip,a,b,c,d,e,f,channel,h,i,j,k,false,m);
         }
     }
@@ -383,6 +396,22 @@ public final class SpectrogramHooks {
     private static long frameStamp;
     private static final Map<bitwig.obf.dwF,Map<Lane,Frame>> FRAMES=new WeakHashMap<>();
 
+    private static Frame retainedFrame(Map<Lane,Frame> frames,Lane lane){
+        Frame exact=frames.get(lane);
+        if(exact!=null||!interactionHeld)return exact;
+        for(var entry:frames.entrySet()){
+            Lane saved=entry.getKey();
+            long offset=lane.x-saved.x;
+            if(saved.y!=lane.y||saved.height!=lane.height||offset<0||offset+lane.width>saved.width)continue;
+            Frame frame=entry.getValue();
+            int from=(int)offset,to=from+lane.width;
+            return new Frame(frame.view.slice(from,to),Arrays.copyOfRange(frame.spectra,from,to),
+                frame.shown==null?null:Arrays.copyOfRange(frame.shown,from,to),
+                Arrays.copyOfRange(frame.expected,from,to),frame.stamp);
+        }
+        return null;
+    }
+
     private static void trimFrames(){
         for(;;){
             Set<Spectrum> unique=Collections.newSetFromMap(new IdentityHashMap<>());
@@ -404,10 +433,11 @@ public final class SpectrogramHooks {
         TimelineMap view = PAINTING.get(); PAINTING.remove();
         Map<Lane,Frame> frames=FRAMES.computeIfAbsent(PAINT_WIDGET.get(),ignored->new LinkedHashMap<>());
         Lane lane=new Lane(x,y,width,height);
-        Frame previous=frames.get(lane);
+        Frame previous=retainedFrame(frames,lane);
         // Native editing can replace or suppress the waveform buffers at mouse-down.
         // Retain the completed spectral composition independently of those buffers.
-        if(!failed&&interactionHeld&&view==null&&previous!=null&&previous.view.sources.length==width
+        if(!failed&&interactionHeld&&(view==null||Arrays.stream(view.sources).allMatch(Objects::isNull))
+            &&previous!=null&&previous.view.sources.length==width
             &&Arrays.stream(previous.view.sources).filter(Objects::nonNull).allMatch(source->ViewOptions.spectrum(source.event()))){
             paint(g,x,y,width,height,previous.shown,previous.view,previous.spectra,previous.expected);
             return;
@@ -416,6 +446,7 @@ public final class SpectrogramHooks {
             try {
                 // Only explicitly selected waveform mode may draw a waveform. Pending spectra retain their last result.
                 boolean[] fallback=new boolean[width];
+                boolean[] spectralShown=shown;
                 Spectrum[] spectra=new Spectrum[width];
                 boolean[] expected=new boolean[width];
                 boolean any=false,pending=false,needsFallback=false;
@@ -424,9 +455,22 @@ public final class SpectrogramHooks {
                 int lastTile=-1,lastDetail=-1;
                 Spectrum lastPicture=null;
                 for(int c=0;c<width;c++){
-                    if(shown!=null&&!shown[c])continue;
                     TimelineMap.Source source=view.sources[c];
                     boolean spectral=ViewOptions.spectrum(source==null?null:source.event());
+                    boolean nativeHidden=shown!=null&&!shown[c];
+                    if(interactionHeld&&previous!=null&&spectral&&previous.spectra[c]!=null
+                        &&view.sameAudioAt(previous.view,c)){
+                        if(nativeHidden){
+                            if(spectralShown==shown)spectralShown=shown.clone();
+                            spectralShown[c]=true;
+                        }
+                        spectra[c]=previous.spectra[c];
+                        expected[c]=true;
+                        any=true;
+                        pending=true;
+                        continue;
+                    }
+                    if(nativeHidden)continue;
                     if(source!=null && spectral){
                         expected[c]=true;
                         double time=view.times[c];
@@ -458,11 +502,11 @@ public final class SpectrogramHooks {
                 }
                 if(needsFallback) g.beI(x,y,width,height,fallback,values,colours,steps,fromZero);
                 if(pending){
-                    paint(g,x,y,width,height,shown,view,spectra,expected);
-                    if(any&&!needsFallback){
+                    paint(g,x,y,width,height,spectralShown,view,spectra,expected);
+                    if(any&&!needsFallback&&!interactionHeld){
                         frames.put(lane,new Frame(view,spectra,shown==null?null:shown.clone(),expected,++frameStamp));
                         while(frames.size()>2)frames.remove(frames.keySet().iterator().next());
-                        if(!interactionHeld)trimFrames();
+                        trimFrames();
                     }
                     if(!loggedDraw){loggedDraw=true;log("Segment-aware spectrogram drawn; cached bitmap renderer");}
                 }
@@ -493,8 +537,8 @@ public final class SpectrogramHooks {
         int extra=header.extra();
         int title=widget instanceof bitwig.obf.bdJ && widget.oRH() instanceof LauncherSlot slot
             ?(int)Math.clamp(slot.headerHeight()-y,0,height):0;
-        RulerOverlay.collect(widget,x,y,width,height,extra,title,header.columns(),view,spectra,expected);
         paint(g,x,y,width,height,shown,view,spectra,expected,header);
+        RulerOverlay.draw(g,widget,x,y,width,height,extra,title,header.columns(),view,spectra,expected);
     }
     private static void paint(ijY g,long x,long y,int width,int height,boolean[] shown,TimelineMap view,Spectrum[] spectra,
         boolean[] expected,HeaderOverlay.Match header){
@@ -549,24 +593,6 @@ public final class SpectrogramHooks {
         }
         g.beI(image,(double)x,(double)y,com.bitwig.graphics.Hvv.MgQ);
         header.labels(g);
-    }
-    @Hook(target=bitwig.obf.dwF.class,method="sCA(Lcom/bitwig/graphics/ijY;)V",at=At.ENTRY,id="invalidate-hz-decorations")
-    public static void beginWidget(@This bitwig.obf.dwF widget,@Arg(0) ijY graphics){
-        RulerOverlay.invalidate(widget,graphics);
-    }
-
-    @Hook(target=bitwig.obf.dwF.class,method="beI(Lcom/bitwig/graphics/ijY;LdwF;Lcom/bitwig/base/geom/uXa;)V",at=At.REPLACE_CALL,
-        callOwner=bitwig.obf.dwF.class,call="beI(Lcom/bitwig/graphics/ijY;D)V",occurrence=1,id="compose-clip-hz")
-    public static void compositeWidget(bitwig.obf.dwF child,ijY graphics,double opacity){
-        child.beI(graphics,opacity);
-        if(opacity>0)RulerOverlay.composite(graphics,child);
-    }
-
-    @Hook(target=bitwig.obf.dwF.class,method="beI(Lcom/bitwig/graphics/ijY;LdwF;Lcom/bitwig/base/geom/uXa;)V",at=At.REPLACE_CALL,
-        callOwner=bitwig.obf.dwF.class,call="c_(Lcom/bitwig/graphics/ijY;)V",occurrence=1,id="compose-cached-clip-hz")
-    public static void compositeCachedWidget(bitwig.obf.dwF child,ijY graphics){
-        child.c_(graphics);
-        RulerOverlay.composite(graphics,child);
     }
     // Bitwig indexes the factory keymap immediately after this call. Custom maps enter
     // through the setter below. Seed a missing action once without changing an existing row.

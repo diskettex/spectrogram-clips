@@ -19,6 +19,24 @@ final class TimelineMap {
     final Source[] sources;
     final double[] times, spans;
     TimelineMap(int width){sources=new Source[width];times=new double[width];spans=new double[width];}
+    TimelineMap slice(int from,int to){
+        var slice=new TimelineMap(to-from);
+        System.arraycopy(sources,from,slice.sources,0,to-from);
+        System.arraycopy(times,from,slice.times,0,to-from);
+        System.arraycopy(spans,from,slice.spans,0,to-from);
+        return slice;
+    }
+    boolean sameAudioAt(TimelineMap previous,int column){
+        Source current=sources[column],old=previous.sources[column];
+        if(current==null||old==null||!current.audio().equals(old.audio()))return false;
+        // A native edit preview can substitute a temporary clip object. Its
+        // file, displayed clip bounds and source coordinates still identify it.
+        if(current.bounds()!=null){
+            if(!current.bounds().equals(old.bounds()))return false;
+        }else if(old.bounds()!=null||current.event()!=old.event())return false;
+        return Math.abs(times[column]-previous.times[column])<=1e-9
+            &&Math.abs(spans[column]-previous.spans[column])<=1e-9;
+    }
     void add(long origin,long left,long columns,int steps,double start,IntToDoubleFunction offsets,Source source){
         long first=Math.max(0,origin-left),last=Math.min(columns,origin+sources.length-left);
         for(long col=first;col<last;col++){

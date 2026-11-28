@@ -17,10 +17,16 @@ public final class FrequencyRulerLayoutTest {
         try{
             g.clipRect(left,0,right-left,HEIGHT);
             g.drawImage(audio,0,0,null);
-            if(ruler==null||!ruler.intersects(viewport+left,0,viewport+right,HEIGHT))return;
+            if(ruler==null)return;
+            var bounds=new TimelineMap.Bounds(ruler.left(),ruler.width());
+            var gutter=FrequencyScale.gutter(bounds,viewport+left,viewport+right);
+            if(gutter==null)return;
             var overlay=new BufferedImage(ruler.width(),HEIGHT,BufferedImage.TYPE_INT_ARGB);
             FrequencyScale.draw(overlay,0,overlay.getWidth(),HEIGHT,ruler.header(),ruler.rate(),ruler.range(),ruler.size());
-            g.drawImage(overlay,(int)(ruler.left()-viewport),0,null);
+            int from=(int)(gutter.left()-ruler.left());
+            int to=(int)(gutter.right()-ruler.left());
+            g.drawImage(overlay,(int)(gutter.left()-viewport),0,(int)(gutter.right()-viewport),HEIGHT,
+                from,0,to,HEIGHT,null);
         }finally{g.dispose();}
     }
     private static int[] pixels(BufferedImage bitmap){
@@ -66,25 +72,24 @@ public final class FrequencyRulerLayoutTest {
         check(FrequencyScale.strip(narrow,0,HEIGHT,0,48000,0,1,FrequencyScale.Mode.SHOW)!=null,"Explicit show failed");
         check(FrequencyScale.strip(narrow,0,HEIGHT,0,48000,0,1,FrequencyScale.Mode.HIDE)==null,"Explicit hide failed");
         check(FrequencyScale.strip(new TimelineMap.Bounds(0,800),0,32,0,48000,0,0,FrequencyScale.Mode.AUTO)==null,"Thin overview gained labels");
-        // A move can repaint only the new region. The old strip must disappear from the
-        // compositor's layout even when that region did not intersect the previous ruler.
-        var rulers=new FrequencyScale.Rulers();
-        var originalClip=new Object();
-        var splitClip=new Object();
-        rulers.put(originalClip,0,clip);
-        rulers.invalidate(ORIGIN+250,0,ORIGIN+346,HEIGHT);
-        rulers.observe(originalClip,0,new TimelineMap.Bounds(zoomed.left(),2400),FrequencyScale.Mode.AUTO);
-        check(rulers.strips().isEmpty(),"Partial redraw left an old ruler at the previous clip position");
-        rulers.put(originalClip,0,zoomed);
-        rulers.put(originalClip,0,zoomed);
-        check(rulers.strips().size()==1,"Repeated source paint added a second ruler for one lane");
-        rulers.put(originalClip,1,zoomed);
-        rulers.put(splitClip,0,strip(ORIGIN+390,110));
-        check(rulers.strips().size()==3,"Stereo lane or neighbouring split clip lost its own ruler");
-        rulers.observe(originalClip,0,null,FrequencyScale.Mode.HIDE);
-        rulers.observe(originalClip,1,null,FrequencyScale.Mode.HIDE);
-        check(rulers.strips().size()==1&&rulers.strips().iterator().next().left()==ORIGIN+390,
-            "Hiding one clip affected another clip or left old channel labels");
+        var arrangementClip=new TimelineMap.Bounds(ORIGIN,4000);
+        check(FrequencyScale.gutter(arrangementClip,ORIGIN+150,ORIGIN+600)==null,
+            "Visible loop or source event created a gutter after the clip start scrolled past");
+        for(int x=0;x<640;x+=13){
+            var gutter=FrequencyScale.gutter(arrangementClip,ORIGIN+x,ORIGIN+x+13);
+            if(x>=FrequencyScale.STRIP_WIDTH){
+                check(gutter==null,"A dirty tile created an interior ruler");
+            }else{
+                check(gutter!=null&&gutter.left()==ORIGIN+x
+                    &&gutter.right()==ORIGIN+Math.min(x+13,FrequencyScale.STRIP_WIDTH),
+                    "Ruler was not cropped to this repaint tile");
+            }
+        }
+        var split=new TimelineMap.Bounds(ORIGIN+400,110);
+        check(FrequencyScale.gutter(split,ORIGIN+380,ORIGIN+480).left()==split.left(),
+            "A real split clip lost its own left edge");
+        check(FrequencyScale.gutter(new TimelineMap.Bounds(0,85),32,100).right()==85,
+            "Launcher ruler overran the slot");
         System.out.println("PASS: clip-edge gutter, scrolled-off start, tiled damage, zoom cleanup, clean audio bitmap and overrides");
     }
 }
