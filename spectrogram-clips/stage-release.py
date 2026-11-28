@@ -22,6 +22,8 @@ for name in ("build.py", "stage-release.py", "README.md", "NOTICE.md", "VALIDATI
     shutil.copy2(project / name, source / name)
 for name in ("src", "test"):
     shutil.copytree(project / name, source / name, dirs_exist_ok=True)
+if (project / "images").is_dir():
+    shutil.copytree(project / "images", source / "images", dirs_exist_ok=True)
 (repo / ".gitignore").write_text("/spectrogram-clips/build/\n.DS_Store\n")
 (repo / "README.md").write_text(
     "# Bitwig Spectrogram\n\n"
@@ -41,6 +43,11 @@ with ZipFile(asset, "w", compression=ZIP_DEFLATED) as package:
         package.write(mod / name, f'{metadata["id"]}/{name}')
     for name in ("README.md", "NOTICE.md", "VALIDATION.md"):
         package.write(project / name, f'{metadata["id"]}/{name}')
+    images = project / "images"
+    if images.is_dir():
+        for path in sorted(images.rglob("*")):
+            if path.is_file():
+                package.write(path, f'{metadata["id"]}/images/{path.relative_to(images).as_posix()}')
 
 print(f"GitHub checkout: {repo}")
 print(f"GitHub Release asset: {asset}")
