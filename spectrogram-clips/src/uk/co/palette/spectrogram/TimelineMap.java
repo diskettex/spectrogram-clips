@@ -4,9 +4,19 @@ import java.util.function.IntToDoubleFunction;
 /** Visible screen columns can belong to different clips/loop segments of one source lane. */
 final class TimelineMap {
     // Position in the same timeline coordinate system as the native painter.
+    static double audioEventOrigin(double start,double offset,double eventStart,double layerOffset){
+        return start-offset+eventStart+Math.max(0,-layerOffset);
+    }
+
     record Projection(double zero,double one) {}
     record Bounds(long left,int width,Projection projection) {
         Bounds(long left,int width){this(left,width,null);}
+        static Bounds projected(double start,double end,Projection projection){
+            if(!Double.isFinite(start)||!Double.isFinite(end)||end<=start)return null;
+            long left=Math.round(start);
+            int width=(int)Math.clamp(Math.round(end)-left,0,Integer.MAX_VALUE);
+            return width>0?new Bounds(left,width,projection):null;
+        }
     }
     record Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported,int tint,ClipType.Region region,int onsets,AnalysisCache.Audio audio,Object layer,Object audioEvent,Bounds bounds) {
         Source(File file,int channel,Object event,FadeEnvelope envelope,boolean supported){this(file,channel,event,envelope,supported,-1);}

@@ -32,7 +32,7 @@ for h in data['hooks']:
         m=h['match']; h['match']={'opcode':m['opcode'],'target':target(m['target']),'occurrence':m['occurrence']}
     hooks.append(h)
 manifest={'manifest_version':2,
-    'mod':{'id':'spectrogram-clips','name':'Audio Clips: Spectrogram Prototype','version':'0.3.0-dev.19',
+    'mod':{'id':'spectrogram-clips','name':'Audio Clips: Spectrogram Prototype','version':'0.3.0-dev.24',
            'author':'Palette','description':'Source spectrogram with fade-aware caching and appearance controls; macOS 6.1.7.'},
     'built_against':{'bitwig_version':'6.1.7','platform':'macos','architecture':'universal'},
     'helper':{'jar':'helper.jar','class':'uk.co.palette.spectrogram.SpectrogramHooks'},

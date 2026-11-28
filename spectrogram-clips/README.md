@@ -2,6 +2,8 @@
 
 Experimental Patchbay mod for **original macOS Bitwig Studio 6.1.7**. It displays source frequency energy inside audio clip waveform bounds. See [VALIDATION.md](VALIDATION.md) for tested behavior and pending checks.
 
+![Spectrogram view of two audio clips in the Bitwig arranger, with frequency rulers](images/spectrogram.png)
+
 ## Install and update
 
 Use a separate Bitwig 6.1.7 application and a disposable project for testing. The installed **Bitwig-Spectrogram** launcher prepares the local mod on the next start. Quit Bitwig before using it.

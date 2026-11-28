@@ -164,28 +164,47 @@ public final class SpectrogramHooks {
         return bitwig.obf.dXL.Gef(gap,children);
     }
 
+    private static final Map<bitwig.obf.bsD,TimelineMap.Bounds> DETAIL_BOUNDS=new WeakHashMap<>();
+
+    // The base audio-event call still has the full event range. Its lower-level
+    // waveform calls can each be clipped to a loop fragment or a repaint tile.
+    @Hook(target=bitwig.obf.bsD.class,method="beI(LOHU;LNWt;LMiQ;LYCD;DDDDDDIZZZZZZ)V",
+        at=At.ENTRY,id="detail-audio-event-bounds")
+    public static void detailAudioBounds(@This bitwig.obf.bsD painter,@Arg(1) bitwig.obf.NWt layer,
+        @Arg(2) bitwig.obf.MiQ clip,@Arg(4) double start,@Arg(6) double offset,
+        @Arg(7) double eventStart,@Arg(8) double eventEnd){
+        var widget=painter.tWW();
+        if(!(widget instanceof com.bitwig.flt.widget.core.timeline.Vyh
+            ||widget instanceof com.bitwig.flt.widget.core.timeline.KSR&&!painter.Gef()))return;
+        if(layer==null||clip==null){
+            DETAIL_BOUNDS.remove(painter);
+            return;
+        }
+        double origin=TimelineMap.audioEventOrigin(start,offset,eventStart,layer.dL_());
+        double end=start-offset+eventEnd;
+        if(painter.Gef()){
+            origin=Math.max(origin,clip.ie());
+            end=Math.min(end,clip.oiY());
+        }
+        DETAIL_BOUNDS.put(painter,TimelineMap.Bounds.projected(painter.Gef(origin),painter.Gef(end),
+            RulerOverlay.projection(widget)));
+    }
+
     // This call encloses all the loop and source segments emitted for one clip.
     @Hook(target=bitwig.obf.bsD.class,method="beI(Lcom/bitwig/graphics/ijY;LOHU;LNWt;LMiQ;IDDDDLcom/bitwig/base/geom/DoubleRectangle;LSZB;ZLSZB;D)V",at=At.ENTRY,id="clip-ruler-bounds")
-    public static void rulerBounds(@This bitwig.obf.bsD painter,@Arg(3) bitwig.obf.MiQ clip,
-        @Arg(5) double localStart,@Arg(7) double localLength){
+    public static void rulerBounds(@This bitwig.obf.bsD painter,@Arg(3) bitwig.obf.MiQ clip){
         bsy renderer=painter.Anf;
         if(renderer==null)return;
         var widget=painter.tWW();
         TimelineMap.Bounds bounds=null;
         if(widget instanceof bitwig.obf.bdJ && widget.oRH() instanceof LauncherSlot){
             bounds=new TimelineMap.Bounds(0,(int)Math.clamp(widget.rtK(),0,Integer.MAX_VALUE));
-        }else if(widget instanceof com.bitwig.flt.widget.core.timeline.zsx && clip!=null){
-            // Native timeline painters distinguish document time from clip-local time.
-            boolean clipLocal=(painter instanceof bitwig.obf.brm||painter instanceof bitwig.obf.bqK)
-                &&!painter.Gef();
-            double origin=clipLocal?localStart:clip.ie();
-            double endTime=clipLocal?localStart+localLength:clip.oiY();
-            double start=painter.Gef(origin),end=painter.Gef(endTime);
-            if(Double.isFinite(start)&&Double.isFinite(end)&&end>start){
-                long left=Math.round(start);
-                bounds=new TimelineMap.Bounds(left,(int)Math.clamp(Math.round(end)-left,0,Integer.MAX_VALUE),
-                    RulerOverlay.projection(widget));
-            }
+        }else if(widget instanceof com.bitwig.flt.widget.core.timeline.Vyh
+            ||widget instanceof com.bitwig.flt.widget.core.timeline.KSR&&!painter.Gef()){
+            bounds=DETAIL_BOUNDS.get(painter);
+        }else if(widget instanceof com.bitwig.flt.widget.core.timeline.zsx&&clip!=null){
+            bounds=TimelineMap.Bounds.projected(painter.Gef(clip.ie()),painter.Gef(clip.oiY()),
+                RulerOverlay.projection(widget));
         }
         CLIP_BOUNDS.put(renderer,bounds);
     }

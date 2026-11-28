@@ -3,7 +3,7 @@
   "mod": {
     "id": "spectrogram-clips",
     "name": "Audio Clips: Spectrogram Prototype",
-    "version": "0.3.0-dev.22",
+    "version": "0.3.0-dev.24",
     "author": "Palette",
     "description": "Source spectrogram with fade-aware caching and appearance controls; macOS 6.1.7."
   },
@@ -165,24 +165,40 @@
       }
     },
     {
-      "id": "clip-ruler-bounds",
+      "id": "detail-audio-event-bounds",
       "transform": "INSERT_AT_ENTRY",
       "target": "target-13",
       "bridge": {
-        "method": "rulerBounds",
-        "descriptor": "(LbsD;LMiQ;DD)V",
+        "method": "detailAudioBounds",
+        "descriptor": "(LbsD;LNWt;LMiQ;DDDD)V",
         "args": [
           "this",
-          "arg4",
-          "arg6",
-          "arg10"
+          "arg2",
+          "arg3",
+          "arg5",
+          "arg9",
+          "arg11",
+          "arg13"
+        ]
+      }
+    },
+    {
+      "id": "clip-ruler-bounds",
+      "transform": "INSERT_AT_ENTRY",
+      "target": "target-14",
+      "bridge": {
+        "method": "rulerBounds",
+        "descriptor": "(LbsD;LMiQ;)V",
+        "args": [
+          "this",
+          "arg4"
         ]
       }
     },
     {
       "id": "capture-clip",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-14",
+      "target": "target-15",
       "bridge": {
         "method": "clip",
         "descriptor": "(Lbsy;LOHU;LNWt;LMiQ;)V",
@@ -197,7 +213,7 @@
     {
       "id": "retain-editing-clip-image",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-15",
+      "target": "target-16",
       "bridge": {
         "method": "editingImage",
         "descriptor": "(Lbrm;LOHU;LNWt;LMiQ;LYCD;DDDDDDIZZZZZZ)V",
@@ -226,7 +242,7 @@
     {
       "id": "retain-editing-track-image",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-16",
+      "target": "target-17",
       "bridge": {
         "method": "editingTrackImage",
         "descriptor": "(LbsT;LOHU;LNWt;LMiQ;LYCD;DDDDDDIZZZZZZ)V",
@@ -255,7 +271,7 @@
     {
       "id": "flush-single-spectrum",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-17",
+      "target": "target-18",
       "bridge": {
         "method": "flushSingle",
         "descriptor": "(Lbsy;)V",
@@ -267,10 +283,10 @@
     {
       "id": "single-spectrum-1",
       "transform": "REPLACE_INVOKE",
-      "target": "target-18",
+      "target": "target-19",
       "match": {
         "opcode": "INVOKEVIRTUAL",
-        "target": "target-14",
+        "target": "target-15",
         "occurrence": 1
       },
       "bridge": {
@@ -282,10 +298,10 @@
     {
       "id": "single-spectrum-2",
       "transform": "REPLACE_INVOKE",
-      "target": "target-18",
+      "target": "target-19",
       "match": {
         "opcode": "INVOKEVIRTUAL",
-        "target": "target-14",
+        "target": "target-15",
         "occurrence": 1
       },
       "bridge": {
@@ -297,10 +313,10 @@
     {
       "id": "single-spectrum-3",
       "transform": "REPLACE_INVOKE",
-      "target": "target-18",
+      "target": "target-19",
       "match": {
         "opcode": "INVOKEVIRTUAL",
-        "target": "target-14",
+        "target": "target-15",
         "occurrence": 1
       },
       "bridge": {
@@ -312,10 +328,10 @@
     {
       "id": "single-spectrum-4",
       "transform": "REPLACE_INVOKE",
-      "target": "target-18",
+      "target": "target-19",
       "match": {
         "opcode": "INVOKEVIRTUAL",
-        "target": "target-14",
+        "target": "target-15",
         "occurrence": 1
       },
       "bridge": {
@@ -327,7 +343,7 @@
     {
       "id": "capture-source-segments",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-19",
+      "target": "target-20",
       "bridge": {
         "method": "segments",
         "descriptor": "(Lbsy;LCaY;Ljava/util/ArrayList;Ljava/util/ArrayList;)V",
@@ -342,7 +358,7 @@
     {
       "id": "capture-fades",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-20",
+      "target": "target-21",
       "bridge": {
         "method": "fades",
         "descriptor": "(Lbsy;LOHU;LCaY;LNWt;LMiQ;DDDD)V",
@@ -362,7 +378,7 @@
     {
       "id": "refresh-track-colour",
       "transform": "INSERT_BEFORE_FINAL_RETURN",
-      "target": "target-21",
+      "target": "target-22",
       "bridge": {
         "method": "trackColourChanged",
         "descriptor": "()V",
@@ -372,7 +388,7 @@
     {
       "id": "capture-timeline",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-22",
+      "target": "target-23",
       "bridge": {
         "method": "capture",
         "descriptor": "(Lbsy;LbsB;Lcom/bitwig/flt/document/core/iface/blr;IJJDD[FLeGp;D)V",
@@ -394,7 +410,7 @@
     {
       "id": "select-view",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-23",
+      "target": "target-24",
       "bridge": {
         "method": "prepare",
         "descriptor": "(LdwF;[F)V",
@@ -407,10 +423,10 @@
     {
       "id": "draw-spectrum",
       "transform": "REPLACE_INVOKE",
-      "target": "target-23",
+      "target": "target-24",
       "match": {
         "opcode": "INVOKEINTERFACE",
-        "target": "target-24",
+        "target": "target-25",
         "occurrence": 1
       },
       "bridge": {
@@ -422,10 +438,10 @@
     {
       "id": "default-clip-shortcut",
       "transform": "REPLACE_INVOKE",
-      "target": "target-25",
+      "target": "target-26",
       "match": {
         "opcode": "INVOKEVIRTUAL",
-        "target": "target-26",
+        "target": "target-27",
         "occurrence": 1
       },
       "bridge": {
@@ -437,7 +453,7 @@
     {
       "id": "custom-map-clip-shortcut",
       "transform": "INSERT_AT_ENTRY",
-      "target": "target-27",
+      "target": "target-28",
       "bridge": {
         "method": "installClipShortcut",
         "descriptor": "(LdSY;)V",
@@ -448,7 +464,6 @@
     }
   ],
   "opens": [
-    "target-28",
     "target-29",
     "target-30",
     "target-31",
@@ -478,9 +493,10 @@
     "target-55",
     "target-56",
     "target-57",
-    "target-6",
     "target-58",
-    "target-59"
+    "target-6",
+    "target-59",
+    "target-60"
   ],
   "targets": {
     "target-1": {
@@ -559,275 +575,281 @@
       "kind": "method",
       "owner": "bsD",
       "name": "beI",
-      "descriptor": "(Lcom/bitwig/graphics/ijY;LOHU;LNWt;LMiQ;IDDDDLcom/bitwig/base/geom/DoubleRectangle;LSZB;ZLSZB;D)V"
+      "descriptor": "(LOHU;LNWt;LMiQ;LYCD;DDDDDDIZZZZZZ)V"
     },
     "target-14": {
+      "kind": "method",
+      "owner": "bsD",
+      "name": "beI",
+      "descriptor": "(Lcom/bitwig/graphics/ijY;LOHU;LNWt;LMiQ;IDDDDLcom/bitwig/base/geom/DoubleRectangle;LSZB;ZLSZB;D)V"
+    },
+    "target-15": {
       "kind": "method",
       "owner": "bsy",
       "name": "beI",
       "descriptor": "(Lcom/bitwig/flt/document/core/iface/bMt;LAut;Lcom/bitwig/graphics/ijY;LOHU;LNWt;LMiQ;DDLCaY;JILSZB;ID)V"
     },
-    "target-15": {
+    "target-16": {
       "kind": "method",
       "owner": "brm",
       "name": "beI",
       "descriptor": "(LOHU;LNWt;LMiQ;LYCD;DDDDDDIZZZZZZ)V"
     },
-    "target-16": {
+    "target-17": {
       "kind": "method",
       "owner": "bsT",
       "name": "beI",
       "descriptor": "(LOHU;LNWt;LMiQ;LYCD;DDDDDDIZZZZZZ)V"
     },
-    "target-17": {
+    "target-18": {
       "kind": "method",
       "owner": "bsy",
       "name": "beI",
       "descriptor": "()V"
     },
-    "target-18": {
+    "target-19": {
       "kind": "method",
       "owner": "bsD",
       "name": "beI",
       "descriptor": "(LCaY;LMiQ;Lcom/bitwig/flt/document/core/iface/bMt;Lcom/bitwig/graphics/ijY;LOHU;DDDLcom/bitwig/base/geom/DoubleRectangle;LSZB;ZLSZB;ID)V"
     },
-    "target-19": {
+    "target-20": {
       "kind": "method",
       "owner": "bsy",
       "name": "beI",
       "descriptor": "(LOHU;LNWt;LMiQ;ILCaY;DJILjava/util/ArrayList;Ljava/util/ArrayList;LSZB;D)V"
     },
-    "target-20": {
+    "target-21": {
       "kind": "method",
       "owner": "bsy",
       "name": "beI",
       "descriptor": "(LOHU;LCaY;LNWt;LMiQ;IDJJDDDDLeGp;LSZB;D)V"
     },
-    "target-21": {
+    "target-22": {
       "kind": "method",
       "owner": "com/bitwig/flt/document/core/master/rMD",
       "name": "beI",
       "descriptor": "(LSZB;)V"
     },
-    "target-22": {
+    "target-23": {
       "kind": "method",
       "owner": "bsy",
       "name": "beI",
       "descriptor": "(LbsB;Lcom/bitwig/flt/document/core/iface/blr;IJJDD[FLeGp;ID)V"
     },
-    "target-23": {
+    "target-24": {
       "kind": "method",
       "owner": "btq",
       "name": "beI",
       "descriptor": "(LdwF;Lcom/bitwig/graphics/ijY;[Z[FI[IJJJIDZZZ)V"
     },
-    "target-24": {
+    "target-25": {
       "kind": "method",
       "owner": "com/bitwig/graphics/ijY",
       "name": "beI",
       "descriptor": "(JJII[Z[F[IIZ)V"
     },
-    "target-25": {
+    "target-26": {
       "kind": "method",
       "owner": "drf",
       "name": "nQH",
       "descriptor": "()LdSY;"
     },
-    "target-26": {
+    "target-27": {
       "kind": "method",
       "owner": "dSY",
       "name": "beI",
       "descriptor": "(Z)V"
     },
-    "target-27": {
+    "target-28": {
       "kind": "method",
       "owner": "drf",
       "name": "Gef",
       "descriptor": "(LdSY;)V"
     },
-    "target-28": {
+    "target-29": {
       "kind": "class",
       "class": "bsA"
     },
-    "target-29": {
+    "target-30": {
       "kind": "class",
       "class": "bsB"
-    },
-    "target-30": {
-      "kind": "field",
-      "owner": "Ebt",
-      "name": "Anf",
-      "descriptor": "D"
     },
     "target-31": {
       "kind": "field",
       "owner": "Ebt",
-      "name": "BBg",
+      "name": "Anf",
       "descriptor": "D"
     },
     "target-32": {
       "kind": "field",
       "owner": "Ebt",
-      "name": "Bqk",
+      "name": "BBg",
       "descriptor": "D"
     },
     "target-33": {
       "kind": "field",
       "owner": "Ebt",
-      "name": "MgQ",
+      "name": "Bqk",
       "descriptor": "D"
     },
     "target-34": {
       "kind": "field",
       "owner": "Ebt",
-      "name": "byf",
+      "name": "MgQ",
       "descriptor": "D"
     },
     "target-35": {
       "kind": "field",
       "owner": "Ebt",
+      "name": "byf",
+      "descriptor": "D"
+    },
+    "target-36": {
+      "kind": "field",
+      "owner": "Ebt",
       "name": "scr",
       "descriptor": "Lfta;"
     },
-    "target-36": {
+    "target-37": {
       "kind": "field",
       "owner": "Ebt",
       "name": "unz",
       "descriptor": "D"
     },
-    "target-37": {
+    "target-38": {
       "kind": "field",
       "owner": "Ebt",
       "name": "ymo",
       "descriptor": "Lfta;"
     },
-    "target-38": {
+    "target-39": {
       "kind": "field",
       "owner": "bsD",
       "name": "Anf",
       "descriptor": "Lbsy;"
     },
-    "target-39": {
+    "target-40": {
       "kind": "field",
       "owner": "bsy",
       "name": "PJ3",
       "descriptor": "Z"
     },
-    "target-40": {
+    "target-41": {
       "kind": "field",
       "owner": "btq",
       "name": "Anf",
       "descriptor": "Lcom/bitwig/flt/widget/core/timeline/c2C;"
     },
-    "target-41": {
-      "kind": "field",
-      "owner": "btq",
-      "name": "BBg",
-      "descriptor": "I"
-    },
     "target-42": {
       "kind": "field",
       "owner": "btq",
-      "name": "Bqk",
+      "name": "BBg",
       "descriptor": "I"
     },
     "target-43": {
       "kind": "field",
       "owner": "btq",
+      "name": "Bqk",
+      "descriptor": "I"
+    },
+    "target-44": {
+      "kind": "field",
+      "owner": "btq",
       "name": "Gef",
       "descriptor": "J"
     },
-    "target-44": {
+    "target-45": {
       "kind": "field",
       "owner": "btq",
       "name": "MgQ",
       "descriptor": "I"
     },
-    "target-45": {
+    "target-46": {
       "kind": "field",
       "owner": "btq",
       "name": "byf",
       "descriptor": "Lcom/bitwig/graphics/ijY;"
     },
-    "target-46": {
+    "target-47": {
       "kind": "field",
       "owner": "btq",
       "name": "sCA",
       "descriptor": "J"
     },
-    "target-47": {
+    "target-48": {
       "kind": "field",
       "owner": "btq",
       "name": "scr",
       "descriptor": "Z"
     },
-    "target-48": {
+    "target-49": {
       "kind": "field",
       "owner": "btq",
       "name": "unz",
       "descriptor": "LdwF;"
     },
-    "target-49": {
+    "target-50": {
       "kind": "field",
       "owner": "btq",
       "name": "ymo",
       "descriptor": "Z"
     },
-    "target-50": {
+    "target-51": {
       "kind": "field",
       "owner": "oFQ",
       "name": "Anf",
       "descriptor": "D"
     },
-    "target-51": {
+    "target-52": {
       "kind": "field",
       "owner": "oFQ",
       "name": "BBg",
       "descriptor": "D"
     },
-    "target-52": {
+    "target-53": {
       "kind": "field",
       "owner": "oFQ",
       "name": "Bqk",
       "descriptor": "Lfta;"
     },
-    "target-53": {
+    "target-54": {
       "kind": "field",
       "owner": "oFQ",
       "name": "MgQ",
       "descriptor": "D"
     },
-    "target-54": {
+    "target-55": {
       "kind": "field",
       "owner": "oFQ",
       "name": "byf",
       "descriptor": "D"
     },
-    "target-55": {
+    "target-56": {
       "kind": "field",
       "owner": "oFQ",
       "name": "sCA",
       "descriptor": "D"
     },
-    "target-56": {
+    "target-57": {
       "kind": "field",
       "owner": "oFQ",
       "name": "unz",
       "descriptor": "D"
     },
-    "target-57": {
+    "target-58": {
       "kind": "field",
       "owner": "oFQ",
       "name": "ymo",
       "descriptor": "Lfta;"
     },
-    "target-58": {
+    "target-59": {
       "kind": "method",
       "owner": "dXL",
       "name": "<init>",
       "descriptor": "()V"
     },
-    "target-59": {
+    "target-60": {
       "kind": "method",
       "owner": "dXL",
       "name": "iK_",

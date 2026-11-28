@@ -90,6 +90,15 @@ public final class FrequencyRulerLayoutTest {
             "A real split clip lost its own left edge");
         check(FrequencyScale.gutter(new TimelineMap.Bounds(0,85),32,100).right()==85,
             "Launcher ruler overran the slot");
+        // Detail view projects the native event header in local time, which
+        // can differ from the same clip's Arranger position.
+        var detail=TimelineMap.Bounds.projected(ORIGIN+25.2,ORIGIN+275.2,new TimelineMap.Projection(ORIGIN,ORIGIN+64));
+        check(detail!=null&&detail.left()==ORIGIN+25&&detail.width()==250,"Lost the native Detail Editor edge");
+        check(FrequencyScale.gutter(detail,ORIGIN+150,ORIGIN+300)==null,"Detail Editor gutter followed the viewport");
+        double firstPosition=TimelineMap.audioEventOrigin(4,0,1,-.25);
+        double repaintPosition=TimelineMap.audioEventOrigin(9,5,1,-.25);
+        check(firstPosition==5.25&&firstPosition==repaintPosition,
+            "Clipping the Detail Editor repaint changed the event anchor");
         System.out.println("PASS: clip-edge gutter, scrolled-off start, tiled damage, zoom cleanup, clean audio bitmap and overrides");
     }
 }
